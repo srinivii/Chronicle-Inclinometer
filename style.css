@@ -660,6 +660,53 @@ h1 {
   color: #702f39;
 }
 
+.level-four-illustration {
+  background:
+    radial-gradient(circle at 50% 48%, rgb(193 165 111 / 20%) 0 7%, transparent 7.5%),
+    radial-gradient(ellipse at 72% 20%, rgb(255 249 221 / 95%) 0 7%, transparent 7.5%),
+    linear-gradient(180deg, #eee5cf, #d9c79f);
+}
+
+.level-four-illustration .intro-mountain-back {
+  right: -32px;
+  border-bottom-color: #91775a;
+  transform: rotate(3deg);
+}
+
+.level-four-illustration .intro-mountain-front {
+  left: -65px;
+  border-bottom-color: #715942;
+  transform: rotate(-2deg);
+}
+
+.level-four-illustration .intro-path {
+  right: 0;
+  left: 8%;
+  height: 68px;
+  border-top: 3px solid var(--gold);
+  border-right: 3px solid rgb(168 132 72 / 70%);
+  border-radius: 50% 18% 50% 25%;
+  transform: rotate(-12deg);
+}
+
+.level-four-illustration .intro-plumb {
+  top: 42px;
+  left: 50%;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  color: var(--burgundy);
+  font-size: 22px;
+  animation: intro-arrive 650ms ease-out both, gravity-compass-turn 9s linear infinite;
+}
+
+@keyframes gravity-compass-turn {
+  to { transform: rotate(360deg); }
+}
+
 .checkpoint-progress {
   margin: 6px 0 0;
   color: var(--burgundy);
@@ -1366,6 +1413,35 @@ h1 {
 
 .gravity-action-readout {
   justify-content: flex-end;
+}
+
+.gravity-compass {
+  grid-column: 1 / -1;
+  min-height: 20px;
+  display: grid;
+  grid-template-columns: repeat(4, 20px);
+  justify-content: center;
+  gap: 5px;
+}
+
+.gravity-compass span {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgb(168 132 72 / 42%);
+  border-radius: 50%;
+  color: var(--ink-soft);
+  background: rgb(255 250 235 / 48%);
+  font-size: 12px;
+  transition: color 180ms ease, background 180ms ease, box-shadow 180ms ease;
+}
+
+.gravity-compass span.is-current {
+  color: #fff8e3;
+  background: #702f39;
+  border-color: #702f39;
+  box-shadow: 0 0 0 3px rgb(168 132 72 / 16%);
 }
 
 .gravity-label {

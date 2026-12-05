@@ -723,9 +723,9 @@ const LEVEL_FOUR_ENVIRONMENT_DEFINITIONS = Object.freeze({
   ]),
   obstacles: Object.freeze([
     Object.freeze({ id: "turning-fallen-seal", type: "fallen-parchment", label: "Fallen rotating seal", position: Object.freeze({ x: 266, y: 350 }), dimensions: Object.freeze({ width: 26, height: 18 }), segmentId: "descending-orbit", warningRadius: 58, solid: false }),
-    Object.freeze({ id: "turning-narrow-stone", type: "stone-block", label: "Narrow gravity platform", position: Object.freeze({ x: 590, y: 318 }), dimensions: Object.freeze({ width: 18, height: 24 }), segmentId: "upward-vault", warningRadius: 60, solid: true }),
-    Object.freeze({ id: "turning-suspended-bridge", type: "wooden-barrier", label: "Suspended parchment bridge", position: Object.freeze({ x: 755, y: 260 }), dimensions: Object.freeze({ width: 32, height: 10 }), segmentId: "rightward-shelf", warningRadius: 62, solid: true }),
-    Object.freeze({ id: "turning-broken-seal", type: "broken-seal", label: "Broken rotating seal", position: Object.freeze({ x: 858, y: 156 }), dimensions: Object.freeze({ width: 22, height: 22 }), segmentId: "final-orbit", warningRadius: 58, solid: true }),
+    Object.freeze({ id: "turning-narrow-stone", type: "stone-block", label: "Narrow gravity platform", position: Object.freeze({ x: 540, y: 318 }), dimensions: Object.freeze({ width: 18, height: 24 }), segmentId: "upward-vault", warningRadius: 60, solid: false }),
+    Object.freeze({ id: "turning-suspended-bridge", type: "wooden-barrier", label: "Suspended parchment bridge", position: Object.freeze({ x: 680, y: 260 }), dimensions: Object.freeze({ width: 12, height: 10 }), segmentId: "rightward-shelf", warningRadius: 62, solid: false }),
+    Object.freeze({ id: "turning-broken-seal", type: "broken-seal", label: "Broken rotating seal", position: Object.freeze({ x: 900, y: 156 }), dimensions: Object.freeze({ width: 12, height: 12 }), segmentId: "final-orbit", warningRadius: 58, solid: false }),
   ]),
 });
 
@@ -2529,6 +2529,34 @@ class FolioRenderer {
         ctx.font = '700 9px "Crimson Pro", Georgia, serif';
         ctx.textAlign = "center";
         ctx.fillText(completed ? "✓" : "III", 0, 3);
+        ctx.restore();
+      }
+    }
+    if (this.environment.name === LEVEL_FOUR_CONFIG.title) {
+      for (const checkpoint of LEVEL_FOUR_CHECKPOINT_DEFINITIONS) {
+        const completed = route.completedSegmentIds.includes(checkpoint.segmentId);
+        ctx.save();
+        ctx.translate(checkpoint.position.x, checkpoint.position.y - 18);
+        ctx.rotate(completed ? 0 : performance.now() / 2400);
+        ctx.strokeStyle = completed ? "#526247" : "#702f39";
+        ctx.fillStyle = completed ? "rgba(82,98,71,0.18)" : "rgba(112,47,57,0.14)";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(0, 0, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-8, 0);
+        ctx.lineTo(8, 0);
+        ctx.moveTo(0, -8);
+        ctx.lineTo(0, 8);
+        ctx.stroke();
+        ctx.rotate(-performance.now() / 2400);
+        ctx.fillStyle = completed ? "#526247" : "#702f39";
+        ctx.font = '700 8px "Crimson Pro", Georgia, serif';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(completed ? "✓" : checkpoint.requiredDirection.toUpperCase().charAt(0), 0, 0);
         ctx.restore();
       }
     }
@@ -6183,7 +6211,9 @@ class Game {
         ? "Every journey begins with balance. Follow the short tutorial, then guide both parchment bundles along the marked trail."
         : levelIndex === 1
           ? "Balance three different loads, mind the marked hazards, and follow each sharp turn to the summit."
-          : "Distribute four different weights, secure every manuscript seal, and adapt to changing gravity.";
+          : levelIndex === 2
+            ? "Distribute four different weights, secure every manuscript seal, and adapt to changing gravity."
+            : "Adapt through all four gravity directions, secure every rotating measure, and deliver the gravity cargo.";
     this.updateInclinometerReading();
     this.updatePlumbBobHUD();
     this.updateGravityHUD();
