@@ -3789,6 +3789,170 @@ class FolioRenderer {
   }
 }
 
+class GameAudioManager {
+  constructor(preferences) {
+    this.preferences = preferences;
+    this.context = null;
+    this.masterGain = null;
+    this.musicGain = null;
+    this.sfxGain = null;
+    this.ambientGain = null;
+    this.musicNodes = [];
+    this.ambientNodes = [];
+    this.currentScene = null;
+  }
+
+  unlock() {
+    if (!this.context) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return false;
+      try {
+        this.context = new AudioContextClass();
+        this.masterGain = this.context.createGain();
+        this.musicGain = this.context.createGain();
+        this.sfxGain = this.context.createGain();
+        this.ambientGain = this.context.createGain();
+        this.musicGain.connect(this.masterGain);
+        this.sfxGain.connect(this.masterGain);
+        this.ambientGain.connect(this.masterGain);
+        this.masterGain.connect(this.context.destination);
+        this.applyVolumes();
+      } catch (error) {
+        console.info("Audio could not be initialized.", error);
+        return false;
+      }
+    }
+    if (this.context.state === "suspended") {
+      this.context.resume().catch(() => {});
+    }
+    return true;
+  }
+
+  applyVolumes() {
+    if (!this.context) return;
+    const now = this.context.currentTime;
+    const master = this.preferences.muted ? 0 : this.preferences.masterVolume;
+    this.masterGain.gain.setTargetAtTime(master, now, 0.03);
+    this.musicGain.gain.setTargetAtTime(this.preferences.backgroundMusic ? this.preferences.musicVolume : 0, now, 0.03);
+    this.sfxGain.gain.setTargetAtTime(this.preferences.soundEffects ? this.preferences.sfxVolume : 0, now, 0.03);
+    this.ambientGain.gain.setTargetAtTime(this.preferences.ambientEnabled ? this.preferences.ambientVolume : 0, now, 0.03);
+  }
+
+  createTone(frequency, duration, gainValue = 0.08, type = "sine", destination = null) {
+    if (!this.unlock()) return;
+    if (!this.preferences.soundEffects || this.preferences.muted) return;
+    const now = this.context.currentTime;
+    const oscillator = this.context.createOscillator();
+    const gain = this.context.createGain();
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(frequency, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(gainValue, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    oscillator.connect(gain);
+    gain.connect(destination || this.sfxGain);
+    oscillator.start(now);
+    oscillator.stop(now + duration + 0.02);
+  }
+
+  playEffect(effect) {
+    if (!this.preferences.soundEffects || this.preferences.muted) return;
+    const effects = {
+      click: [520, 0.055, 0.035, "triangle"],
+      menu: [390, 0.08, 0.04, "sine"],
+      plumb: [330, 0.12, 0.05, "sine"],
+      load: [260, 0.11, 0.05, "triangle"],
+      delivery: [660, 0.32, 0.07, "sine"],
+      inclinometer: [440, 0.09, 0.035, "triangle"],
+      balance: [510, 0.18, 0.055, "sine"],
+      warning: [150, 0.22, 0.07, "sawtooth"],
+      gravity: [380, 0.38, 0.065, "triangle"],
+      checkpoint: [620, 0.28, 0.07, "sine"],
+      obstacle: [180, 0.16, 0.06, "sawtooth"],
+      pause: [300, 0.12, 0.04, "triangle"],
+      restart: [420, 0.16, 0.05, "triangle"],
+      complete: [760, 0.48, 0.08, "sine"],
+    };
+    const [frequency, duration, gain, type] = effects[effect] || effects.click;
+    this.createTone(frequency, duration, gain, type);
+    if (effect === "gravity") {
+      window.setTimeout(() => this.createTone(frequency * 1.26, 0.18, gain * 0.7, "sine"), 170);
+    }
+  }
+
+  stopNodes(nodes) {
+    for (const node of nodes) {
+      try {
+        node.stop();
+      } catch (error) {}
+    }
+  }
+
+  setScene(scene) {
+    if (!this.unlock()) return;
+    if (this.currentScene === scene) {
+      this.applyVolumes();
+      return;
+    }
+    this.stopNodes(this.musicNodes);
+    this.musicNodes = [];
+    this.currentScene = scene;
+    if (!this.preferences.backgroundMusic || this.preferences.muted) return;
+
+    const now = this.context.currentTime;
+    const sceneTones = {
+      menu: [196, 246.94, 293.66],
+      levels: [220, 277.18, 329.63],
+      gameplay: [174.61, 220, 261.63],
+      intro: [196, 246.94, 329.63],
+      complete: [261.63, 329.63, 392],
+    };
+    const frequencies = sceneTones[scene] || sceneTones.gameplay;
+    frequencies.forEach((frequency, index) => {
+      const oscillator = this.context.createOscillator();
+      const gain = this.context.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(frequency, now);
+      gain.gain.setValueAtTime(index === 0 ? 0.018 : 0.008, now);
+      oscillator.connect(gain);
+      gain.connect(this.musicGain);
+      oscillator.start(now);
+      this.musicNodes.push(oscillator);
+    });
+  }
+
+  setAmbient(levelIndex = 0) {
+    if (!this.unlock()) return;
+    this.stopNodes(this.ambientNodes);
+    this.ambientNodes = [];
+    if (!this.preferences.ambientEnabled || this.preferences.muted) return;
+    const now = this.context.currentTime;
+    const baseFrequency = [110, 98, 92, 82.4, 73.42][clampValue(levelIndex, 0, 4)];
+    for (const [offset, gainValue] of [[0, 0.012], [baseFrequency * 0.01, 0.004]]) {
+      const oscillator = this.context.createOscillator();
+      const gain = this.context.createGain();
+      oscillator.type = "triangle";
+      oscillator.frequency.setValueAtTime(baseFrequency + offset, now);
+      gain.gain.setValueAtTime(gainValue, now);
+      oscillator.connect(gain);
+      gain.connect(this.ambientGain);
+      oscillator.start(now);
+      this.ambientNodes.push(oscillator);
+    }
+  }
+
+  stopAmbient() {
+    this.stopNodes(this.ambientNodes);
+    this.ambientNodes = [];
+  }
+
+  stopMusic() {
+    this.stopNodes(this.musicNodes);
+    this.musicNodes = [];
+    this.currentScene = null;
+  }
+}
+
 class Game {
   constructor(app, canvas) {
     this.app = app;
@@ -3806,6 +3970,7 @@ class Game {
       Array.from(this.app.querySelectorAll("[data-screen-panel]"), (panel) => [panel.dataset.screenPanel, panel])
     );
     this.preferences = this.loadPreferences();
+    this.audio = new GameAudioManager(this.preferences);
     this.width = 0;
     this.height = 0;
     this.pixelRatio = 1;
@@ -3837,6 +4002,7 @@ class Game {
     this.resizeObserver = new ResizeObserver(() => this.resize());
 
     this.app.addEventListener("click", (event) => this.handleClick(event));
+    this.app.addEventListener("input", (event) => this.handleSettingsInput(event));
     this.canvas.addEventListener("pointerdown", (event) => this.handlePointerDown(event));
     this.canvas.addEventListener("pointermove", (event) => this.handlePointerMove(event));
     this.canvas.addEventListener("pointerleave", () => this.handlePointerLeave());
@@ -3861,6 +4027,12 @@ class Game {
     const defaults = {
       soundEffects: true,
       backgroundMusic: true,
+      ambientEnabled: true,
+      muted: false,
+      masterVolume: 0.70,
+      musicVolume: 0.35,
+      sfxVolume: 0.80,
+      ambientVolume: 0.25,
       animations: true,
     };
 
@@ -3871,6 +4043,11 @@ class Game {
       const parsed = JSON.parse(saved);
       for (const key of Object.keys(defaults)) {
         if (typeof parsed[key] === "boolean") {
+          defaults[key] = parsed[key];
+        } else if (typeof parsed[key] === "number"
+          && Number.isFinite(parsed[key])
+          && parsed[key] >= 0
+          && parsed[key] <= 1) {
           defaults[key] = parsed[key];
         }
       }
@@ -4302,6 +4479,7 @@ class Game {
             : "All five folios are now complete.";
       summary.textContent = `${deliveredText} · ${this.state.route.completedSegmentIds.length} of ${this.state.route.segments.length} pathway sections completed. ${nextFolio}`;
     }
+    this.audio.playEffect("complete");
     this.showScreen("level-complete");
   }
 
@@ -4320,14 +4498,34 @@ class Game {
   updatePreferenceControls() {
     for (const [setting, enabled] of Object.entries(this.preferences)) {
       const control = this.app.querySelector(`[data-setting="${setting}"]`);
-      if (!control) continue;
+      if (control) {
+        control.setAttribute("aria-checked", String(enabled));
+        const stateLabel = control.querySelector(".toggle-state");
+        if (stateLabel) {
+          stateLabel.textContent =
+            setting === "muted" ? enabled ? "ON" : "OFF" : enabled ? "ON" : "OFF";
+        }
+      }
+    }
 
-      control.setAttribute("aria-checked", String(enabled));
-      const stateLabel = control.querySelector(".toggle-state");
-      if (stateLabel) stateLabel.textContent = enabled ? "ON" : "OFF";
+    for (const slider of this.app.querySelectorAll("[data-volume]")) {
+      const key = slider.dataset.volume;
+      if (!Object.hasOwn(this.preferences, key)) continue;
+      const value = Math.round(this.preferences[key] * 100);
+      slider.value = String(value);
+      const output = this.app.querySelector(`#${slider.id}-output`);
+      if (output) output.textContent = `${value}%`;
     }
 
     this.app.classList.toggle("animations-disabled", !this.preferences.animations);
+    if (this.audio) {
+      this.audio.applyVolumes();
+      if (this.preferences.ambientEnabled && this.state.scene === "gameplay") {
+        this.audio.setAmbient(this.state.levelIndex);
+      } else if (!this.preferences.ambientEnabled) {
+        this.audio.stopAmbient();
+      }
+    }
   }
 
   updateGameStatus() {
@@ -4392,6 +4590,8 @@ class Game {
     if (!(event.target instanceof Element)) return;
     const control = event.target.closest("[data-action], [data-screen], [data-setting], [data-level], [data-route-segment], [data-load-id], [data-load-action]");
     if (!(control instanceof HTMLButtonElement) || !this.app.contains(control)) return;
+    this.audio.unlock();
+    if (!control.dataset.setting) this.audio.playEffect("click");
 
     if (control.dataset.loadId) {
       this.selectLoad(control.dataset.loadId);
@@ -4443,6 +4643,8 @@ class Game {
       this.showScreen("levels");
     } else if (control.dataset.action === "replay-level") {
       this.startLevel(this.state.levelIndex);
+    } else if (control.dataset.action === "reset-audio") {
+      this.resetAudioPreferences();
     } else if (control.dataset.setting) {
       this.toggleSetting(control.dataset.setting);
     } else if (control.dataset.level !== undefined) {
@@ -4456,6 +4658,41 @@ class Game {
     this.preferences[setting] = !this.preferences[setting];
     this.updatePreferenceControls();
     this.savePreferences();
+    this.audio.unlock();
+    this.audio.applyVolumes();
+  }
+
+  handleSettingsInput(event) {
+    if (!(event.target instanceof HTMLInputElement)
+      || !event.target.dataset.volume) return;
+    const key = event.target.dataset.volume;
+    const value = clampValue(Number(event.target.value) / 100, 0, 1);
+    if (!Number.isFinite(value)) return;
+    this.preferences[key] = value;
+    const output = this.app.querySelector(`#${event.target.id}-output`);
+    if (output) output.textContent = `${Math.round(value * 100)}%`;
+    this.audio.unlock();
+    this.audio.applyVolumes();
+    this.savePreferences();
+  }
+
+  resetAudioPreferences() {
+    Object.assign(this.preferences, {
+      soundEffects: true,
+      backgroundMusic: true,
+      ambientEnabled: true,
+      muted: false,
+      masterVolume: 0.70,
+      musicVolume: 0.35,
+      sfxVolume: 0.80,
+      ambientVolume: 0.25,
+    });
+    this.updatePreferenceControls();
+    this.savePreferences();
+    this.audio.unlock();
+    this.audio.applyVolumes();
+    const message = this.app.querySelector("#settings-message");
+    if (message) message.textContent = "Default audio settings restored.";
   }
 
   canInteractWithPlumbBob() {
@@ -4493,6 +4730,7 @@ class Game {
     } else if (this.state.levelIndex === 4) {
       this.state.levelFiveProgress.visitedGravityDirections.add(this.state.gravityDirection);
     }
+    this.audio.playEffect("gravity");
     this.state.actionCount = 0;
     if (this.gravityRotation.active && this.preferences.animations) {
       this.gravityRotation.pendingTurns += 1;
@@ -4816,6 +5054,7 @@ class Game {
 
     event.preventDefault();
     const plumbBob = this.state.plumbBob;
+    this.audio.playEffect("plumb");
     this.activePointerId = event.pointerId;
     this.activeInteractionStartPosition = { ...plumbBob.position };
     plumbBob.isSelected = true;
@@ -4935,6 +5174,7 @@ class Game {
       return false;
     }
     if (isRouteSegmentBlocked(this.state.environmental, segment.id, segment)) {
+      this.audio.playEffect("obstacle");
       route.message = "Route section blocked. Choose another connected passage.";
       this.showRouteCollisionFeedback(segment);
       this.updateEnvironmentalHUD();
@@ -4976,6 +5216,7 @@ class Game {
     this.updateBalanceState();
     this.updateLoadHUD(`${load.label} selected.`);
     this.showGameFeedback(`${load.label} selected.`);
+    this.audio.playEffect("load");
     this.requestRender();
     return true;
   }
@@ -5065,6 +5306,7 @@ class Game {
       this.updateLoadHUD(`${load.label} returned to staging.`);
     }
     this.updateBalanceState();
+    this.audio.playEffect("load");
     this.registerPlayerAction(
       load.status === "aboard" ? "Load added to the caravan." : "Load returned to staging."
     );
@@ -5134,6 +5376,7 @@ class Game {
     this.updateLoadHUD(deliveryMessage || null);
     this.updateObjectivesHUD();
     if (deliveredLoads.length > 0) {
+      this.audio.playEffect("delivery");
       this.showGameFeedback(
         deliveredLoads.length === 1
           ? "Load successfully delivered."
@@ -5484,6 +5727,7 @@ class Game {
     }
 
     route.isMoving = true;
+    this.audio.playEffect("inclinometer");
     route.activeSegmentId = segment.id;
     route.movementElapsed = 0;
     route.movementDuration = segment.length / ROUTE_SPEED;
@@ -5547,6 +5791,7 @@ class Game {
           const newlyCompleted = !progress.completedCheckpointIds.has(checkpoint.id);
           progress.completedCheckpointIds.add(checkpoint.id);
           if (newlyCompleted) {
+            this.audio.playEffect("checkpoint");
             this.showGameFeedback(
               `Checkpoint reached · ${checkpoint.label} seal secured.`,
               2800,
@@ -5569,6 +5814,7 @@ class Game {
           const newlyCompleted = !progress.completedCheckpointIds.has(checkpoint.id);
           progress.completedCheckpointIds.add(checkpoint.id);
           if (newlyCompleted) {
+            this.audio.playEffect("checkpoint");
             this.showGameFeedback(
               `Gravity checkpoint secured · ${checkpoint.label} · ${checkpoint.requiredDirection.toUpperCase()} gravity.`,
               3000,
@@ -5591,6 +5837,7 @@ class Game {
           const newlyCompleted = !progress.completedCheckpointIds.has(checkpoint.id);
           progress.completedCheckpointIds.add(checkpoint.id);
           if (newlyCompleted) {
+            this.audio.playEffect("checkpoint");
             this.showGameFeedback(
               `Checkpoint secured · ${checkpoint.label}.`,
               3000,
@@ -6165,6 +6412,7 @@ class Game {
       && this.state.scene === "gameplay"
       && this.state.gameRunning
     ) {
+      this.audio.playEffect(physics.stability === "STABLE" ? "balance" : "warning");
       this.showGameFeedback(
         physics.stability === "STABLE"
           ? "Balance restored."
@@ -6341,6 +6589,21 @@ class Game {
 
     this.state.scene = screen;
     this.state.mode = screen === "levels" ? "level_select" : screen === "gameplay" ? "playing" : "menu";
+    const musicScene = screen === "gameplay"
+      ? "gameplay"
+      : screen === "levels"
+        ? "levels"
+        : screen === "level-complete"
+          ? "complete"
+          : screen === "level-intro"
+            ? "intro"
+            : "menu";
+    this.audio.setScene(musicScene);
+    if (screen === "gameplay") {
+      this.audio.setAmbient(this.state.levelIndex);
+    } else {
+      this.audio.stopAmbient();
+    }
     if (screen !== "gameplay") this.clearGameFeedback();
     this.updateRouteHUD();
     this.updateLoadHUD();
@@ -6365,6 +6628,12 @@ class Game {
     if (this.state.scene !== "gameplay" || !this.state.gameRunning) return;
     this.state.gamePaused = paused;
     this.state.mode = paused ? "paused" : "playing";
+    this.audio.playEffect(paused ? "pause" : "menu");
+    if (paused) {
+      this.audio.stopAmbient();
+    } else {
+      this.audio.setAmbient(this.state.levelIndex);
+    }
     this.updateGameStatus();
     if (paused) this.cancelPlumbBobInteraction();
     this.state.plumbBob.active = !paused;
@@ -6410,6 +6679,7 @@ class Game {
       this.collisionRenderTimer = null;
     }
     this.clearGameFeedback();
+    this.audio.playEffect("restart");
     this.routeOptionSignature = "";
     this.gravityRotation.fromAngle = 0;
     this.gravityRotation.toAngle = 0;

@@ -37,6 +37,11 @@ a {
 
 button {
   -webkit-tap-highlight-color: transparent;
+  transition: transform 160ms ease, box-shadow 180ms ease, background-color 180ms ease, color 180ms ease;
+}
+
+button:not(:disabled):active {
+  transform: translateY(1px) scale(0.992);
 }
 
 .folio-shell {
@@ -1066,6 +1071,39 @@ h1 {
 
 .setting-row:last-child {
   border-bottom: 0;
+}
+
+.audio-slider-row {
+  min-height: 58px;
+  display: grid;
+  grid-template-columns: minmax(160px, 0.7fr) minmax(180px, 1fr);
+  align-items: center;
+  gap: 18px;
+  border-top: 1px solid rgb(128 94 52 / 18%);
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.audio-slider-row label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--burgundy);
+}
+
+.audio-slider-row output {
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.audio-slider-row input[type="range"] {
+  accent-color: var(--burgundy);
+  cursor: pointer;
+}
+
+.audio-reset-button {
+  width: 100%;
+  margin: 12px 0 4px;
 }
 
 .toggle-control {

@@ -193,6 +193,35 @@
                 <span class="toggle-track"><span class="toggle-thumb"></span></span><span class="toggle-state">ON</span>
               </button>
             </div>
+            <div class="setting-row">
+              <div><h2>Ambient Audio</h2><p>Quiet parchment and chamber atmosphere</p></div>
+              <button class="toggle-control" type="button" data-setting="ambientEnabled" role="switch" aria-checked="true" aria-label="Ambient Audio">
+                <span class="toggle-track"><span class="toggle-thumb"></span></span><span class="toggle-state">ON</span>
+              </button>
+            </div>
+            <div class="setting-row">
+              <div><h2>Mute All Audio</h2><p>Silence music and sound effects</p></div>
+              <button class="toggle-control" type="button" data-setting="muted" role="switch" aria-checked="false" aria-label="Mute All Audio">
+                <span class="toggle-track"><span class="toggle-thumb"></span></span><span class="toggle-state">OFF</span>
+              </button>
+            </div>
+            <div class="audio-slider-row">
+              <label for="master-volume">Master volume <output id="master-volume-output">70%</output></label>
+              <input id="master-volume" type="range" min="0" max="100" value="70" data-volume="masterVolume" aria-label="Master volume">
+            </div>
+            <div class="audio-slider-row">
+              <label for="music-volume">Music volume <output id="music-volume-output">35%</output></label>
+              <input id="music-volume" type="range" min="0" max="100" value="35" data-volume="musicVolume" aria-label="Music volume">
+            </div>
+            <div class="audio-slider-row">
+              <label for="effects-volume">Effects volume <output id="effects-volume-output">80%</output></label>
+              <input id="effects-volume" type="range" min="0" max="100" value="80" data-volume="sfxVolume" aria-label="Sound effects volume">
+            </div>
+            <div class="audio-slider-row">
+              <label for="ambient-volume">Ambient volume <output id="ambient-volume-output">25%</output></label>
+              <input id="ambient-volume" type="range" min="0" max="100" value="25" data-volume="ambientVolume" aria-label="Ambient audio volume">
+            </div>
+            <button class="back-button audio-reset-button" type="button" data-action="reset-audio">Restore default audio settings</button>
           </div>
           <p class="settings-note" id="settings-message" aria-live="polite">Preferences are saved on this device.</p>
           <button class="back-button" type="button" data-action="back"><span aria-hidden="true">←</span> Back to main menu</button>
