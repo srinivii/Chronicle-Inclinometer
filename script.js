@@ -998,13 +998,13 @@ const PLAYABLE_LEVEL_CONFIGS = Object.freeze([
 
 const LEVEL_ONE_TUTORIAL_STEPS = Object.freeze([
   Object.freeze({
-    title: "Meet the plumb-bob",
-    text: "The bob follows gravity. Its position gives the inclinometer a steady vertical reference.",
-    selectors: [".plumb-bob-hud"],
+    title: "Understand your mission",
+    text: "Move the loads safely across the winding pathway and reach the destination.",
+    selectors: ["#game-canvas", ".route-hud"],
   }),
   Object.freeze({
-    title: "Reposition the bob",
-    text: "Drag the bob inside the canvas, or focus it and use Space with the arrow keys to move it.",
+    title: "Meet the plumb-bob",
+    text: "Drag the bob inside the canvas, or focus it and use Space with the arrow keys. The bob follows gravity and anchors the inclinometer.",
     selectors: [".plumb-bob-hud", "#game-canvas"],
   }),
   Object.freeze({
@@ -1023,14 +1023,78 @@ const LEVEL_ONE_TUTORIAL_STEPS = Object.freeze([
     selectors: [".balance-hud"],
   }),
   Object.freeze({
-    title: "Follow the switchback",
-    text: "Travel only along the highlighted connected passage. The route tracker counts each completed section.",
-    selectors: [".route-hud"],
-  }),
-  Object.freeze({
     title: "Expect gravity to turn",
     text: "Every five completed actions, gravity turns clockwise. Watch the arrow and reposition the bob when it shifts.",
     selectors: [".gravity-hud"],
+  }),
+  Object.freeze({
+    title: "Avoid obstacles",
+    text: "Watch for fading ink and obstacles. Choose a safe connected passage before travelling.",
+    selectors: ["#environment-hud", "#game-canvas"],
+  }),
+  Object.freeze({
+    title: "Complete the mission",
+    text: "Deliver all required loads, complete the route, and reach the destination to finish the level.",
+    selectors: [".load-hud", ".route-hud"],
+  }),
+]);
+
+const HOW_TO_PLAY_STEPS = Object.freeze([
+  Object.freeze({
+    seal: "Ⅰ",
+    title: "Understand Your Mission",
+    text: "Welcome to Chronicle Inclinometer! Move the loads safely across the winding pathway and reach the destination.",
+    tip: "Tip: The marked trail shows where you can travel next.",
+    illustration: "mission",
+  }),
+  Object.freeze({
+    seal: "Ⅱ",
+    title: "Meet the Plumb-Bob",
+    text: "The plumb-bob helps you understand balance and gravity. Drag it inside the parchment map or use Space with the arrow keys.",
+    tip: "Tip: The bob points toward the current gravity direction.",
+    illustration: "bob",
+  }),
+  Object.freeze({
+    seal: "Ⅲ",
+    title: "Read the Inclinometer",
+    text: "The inclinometer measures the angle of a selected pathway. Gentle slopes are near 0°; steeper passages have larger angles.",
+    tip: "Tip: Select a highlighted connected passage to measure it.",
+    illustration: "incline",
+  }),
+  Object.freeze({
+    seal: "Ⅳ",
+    title: "Move the Loads",
+    text: "Select a load, reposition it carefully, and add it to the caravan. Heavier loads can affect balance.",
+    tip: "Tip: Load cards and trail loads both support selection.",
+    illustration: "loads",
+  }),
+  Object.freeze({
+    seal: "Ⅴ",
+    title: "Maintain Balance",
+    text: "Keep the distribution steady. Adjust the bob or cargo until the balance indicator reads STABLE.",
+    tip: "Tip: An unstable caravan should not cross a required balance section.",
+    illustration: "balance",
+  }),
+  Object.freeze({
+    seal: "Ⅵ",
+    title: "Understand Gravity Rotation",
+    text: "Gravity changes after five valid actions: Down → Left → Up → Right → Down. Watch the compass and arrow.",
+    tip: "Tip: Movement and other valid actions advance the five-action count.",
+    illustration: "gravity",
+  }),
+  Object.freeze({
+    seal: "Ⅶ",
+    title: "Avoid Obstacles",
+    text: "Watch out for fading ink, obstacles, and unsafe passages. Choose a safe connected path before travelling.",
+    tip: "Tip: The pathway HUD displays warnings clearly.",
+    illustration: "obstacles",
+  }),
+  Object.freeze({
+    seal: "Ⅷ",
+    title: "Complete the Mission",
+    text: "Deliver the required loads, complete every needed checkpoint, and reach the final destination to finish the level.",
+    tip: "Tip: The route and cargo counters show what remains.",
+    illustration: "mission",
   }),
 ]);
 
@@ -4018,6 +4082,7 @@ class Game {
     this.loadCardSignature = "";
     this.objectiveStatusSignature = "";
     this.tutorialStepIndex = 0;
+    this.howToPlayStepIndex = 0;
     this.pendingLevelIndex = 0;
     this.resizeObserver = new ResizeObserver(() => this.resize());
 
@@ -4376,6 +4441,7 @@ class Game {
     const text = this.app.querySelector("#tutorial-text");
     const progress = this.app.querySelector("#tutorial-progress");
     const nextButton = this.app.querySelector("#tutorial-next");
+    const prevButton = this.app.querySelector("#tutorial-prev");
     const skipButton = this.app.querySelector('[data-action="tutorial-skip"]');
     const replayButton = this.app.querySelector('[data-action="replay-tutorial"]');
     if (!panel || !title || !text || !progress || !nextButton) return;
@@ -4384,6 +4450,9 @@ class Game {
       element.classList.remove("tutorial-highlight");
     });
     nextButton.disabled = this.state.gamePaused;
+    if (prevButton) {
+      prevButton.disabled = this.state.gamePaused || this.tutorialStepIndex === 0;
+    }
     if (skipButton) skipButton.disabled = this.state.gamePaused;
     if (replayButton) {
       replayButton.disabled = this.state.gamePaused;
@@ -4392,11 +4461,13 @@ class Game {
     const step = LEVEL_ONE_TUTORIAL_STEPS[this.tutorialStepIndex];
     if (this.state.levelIndex !== 0 || !step || this.state.levelOneProgress.tutorialComplete) {
       panel.hidden = true;
+      this.app.classList.remove("tutorial-active");
       this.updateObjectivesHUD();
       return;
     }
 
     panel.hidden = false;
+    this.app.classList.add("tutorial-active");
     title.textContent = step.title;
     text.textContent = step.text;
     progress.textContent = `Tutorial · ${this.tutorialStepIndex + 1} of ${LEVEL_ONE_TUTORIAL_STEPS.length}`;
@@ -4418,11 +4489,23 @@ class Game {
       this.state.levelOneProgress.tutorialComplete = true;
       this.tutorialStepIndex = LEVEL_ONE_TUTORIAL_STEPS.length;
       this.updateTutorialHUD();
+      this.app.classList.remove("tutorial-active");
       this.showGameFeedback(skip ? "Tutorial skipped. The objectives remain in view." : "Tutorial complete. Your journey begins.");
       this.updateObjectivesHUD();
       return;
     }
     this.tutorialStepIndex += 1;
+    this.updateTutorialHUD();
+  }
+
+  previousTutorial() {
+    if (
+      this.state.scene !== "gameplay"
+      || this.state.gamePaused
+      || this.state.levelOneProgress.tutorialComplete
+      || this.tutorialStepIndex === 0
+    ) return;
+    this.tutorialStepIndex -= 1;
     this.updateTutorialHUD();
   }
 
@@ -4432,6 +4515,54 @@ class Game {
     this.tutorialStepIndex = 0;
     this.updateTutorialHUD();
     this.updateObjectivesHUD();
+  }
+
+  updateHowToPlay() {
+    const step = HOW_TO_PLAY_STEPS[this.howToPlayStepIndex];
+    if (!step) return;
+    const progress = this.app.querySelector("#tutorial-screen-progress");
+    const illustration = this.app.querySelector("#tutorial-illustration");
+    const seal = this.app.querySelector("#tutorial-screen-seal");
+    const title = this.app.querySelector("#tutorial-screen-title");
+    const text = this.app.querySelector("#tutorial-screen-text");
+    const tip = this.app.querySelector("#tutorial-screen-tip");
+    const prev = this.app.querySelector("#tutorial-screen-prev");
+    const next = this.app.querySelector("#tutorial-screen-next");
+    const dots = this.app.querySelector("#tutorial-screen-dots");
+    if (progress) progress.textContent = `${this.howToPlayStepIndex + 1} of ${HOW_TO_PLAY_STEPS.length} · ${step.title}`;
+    if (illustration) illustration.dataset.step = step.illustration;
+    if (seal) seal.textContent = step.seal;
+    if (title) title.textContent = step.title;
+    if (text) text.textContent = step.text;
+    if (tip) tip.textContent = step.tip;
+    if (prev) prev.disabled = this.howToPlayStepIndex === 0;
+    if (next) {
+      next.innerHTML = this.howToPlayStepIndex === HOW_TO_PLAY_STEPS.length - 1
+        ? 'Start Level 1 <span aria-hidden="true">→</span>'
+        : 'Next <span aria-hidden="true">→</span>';
+    }
+    if (dots) {
+      dots.replaceChildren(...HOW_TO_PLAY_STEPS.map((_, index) => {
+        const dot = document.createElement("span");
+        dot.className = index === this.howToPlayStepIndex ? "active" : "";
+        dot.setAttribute("aria-hidden", "true");
+        return dot;
+      }));
+    }
+  }
+
+  advanceHowToPlay(direction) {
+    if (direction < 0) {
+      this.howToPlayStepIndex = Math.max(0, this.howToPlayStepIndex - 1);
+      this.updateHowToPlay();
+      return;
+    }
+    if (this.howToPlayStepIndex >= HOW_TO_PLAY_STEPS.length - 1) {
+      this.showLevelIntroduction(0);
+      return;
+    }
+    this.howToPlayStepIndex += 1;
+    this.updateHowToPlay();
   }
 
   completeCurrentLevel() {
@@ -4668,8 +4799,14 @@ class Game {
       this.restartRoute();
     } else if (control.dataset.action === "tutorial-next") {
       this.advanceTutorial();
+    } else if (control.dataset.action === "tutorial-prev") {
+      this.previousTutorial();
     } else if (control.dataset.action === "tutorial-skip") {
       this.advanceTutorial(true);
+    } else if (control.dataset.action === "tutorial-screen-prev") {
+      this.advanceHowToPlay(-1);
+    } else if (control.dataset.action === "tutorial-screen-next") {
+      this.advanceHowToPlay(1);
     } else if (control.dataset.action === "replay-tutorial") {
       this.replayTutorial();
     } else if (control.dataset.action === "continue-level" || control.dataset.action === "level-selection") {
@@ -6622,6 +6759,10 @@ class Game {
 
     this.state.scene = screen;
     this.state.mode = screen === "levels" ? "level_select" : screen === "gameplay" ? "playing" : "menu";
+    if (screen === "instructions") {
+      this.howToPlayStepIndex = 0;
+      this.updateHowToPlay();
+    }
     const musicScene = screen === "gameplay"
       ? "gameplay"
       : screen === "levels"

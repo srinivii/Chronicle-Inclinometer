@@ -91,6 +91,31 @@ of Levels 1-5 on the target Chromebook and desktop browser sizes.
 
 ## Phase 20 final presentation verification
 
+## Visual redesign and tutorial verification
+
+### Updated and verified
+
+- Browser smoke testing served the project successfully at `http://127.0.0.1:4173/index.html`.
+- The opening screen title, subtitle, and tagline now use the requested Chronicle Inclinometer identity.
+- The main menu exposes the renamed `How to Play` entry.
+- The dedicated How to Play guide rendered successfully and advanced from step 1 to step 2.
+- The guide includes Previous, Next, Close Guide, animated illustrations, and tutorial progress dots.
+- Level 1 launched successfully and the interactive in-game tutorial appeared with an 8-step sequence.
+- The gameplay screen rendered the Canvas, route HUD, gravity HUD, balance HUD, cargo HUD, and pause controls.
+- Level 1 initial state reported stable balance and the existing gravity direction `DOWN`.
+- The responsive landing layout was adjusted to stack the title and menu on narrow screens.
+
+### Updated source files
+
+- `index.html`: new title identity, revised opening copy, and dedicated tutorial markup.
+- `style.css`: exact-requested palette variables, parchment/map treatment, tutorial illustration styles, and responsive layout changes.
+- `script.js`: 8-step in-game tutorial, dedicated How to Play step state, Previous navigation, and tutorial highlight/dimming behavior.
+
+### Remaining verification
+
+- A complete pointer/touch traversal of all five levels was not performed.
+- The five-action gravity rule and existing engine physics remain unchanged and should receive a final human playthrough.
+
 ### Verified
 
 - The About screen includes the complete game title, subtitle, technology stack,

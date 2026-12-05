@@ -6,9 +6,9 @@
     <meta name="theme-color" content="#eee3c8">
     <meta
       name="description"
-      content="The Gravity of Ink: an illuminated balancing adventure through a world of parchment and gravity."
+      content="Chronicle Inclinometer: The Gravity of Ink, an illuminated balancing adventure through a world of parchment and gravity."
     >
-    <title>The Gravity of Ink — An Illuminated Balancing Adventure</title>
+    <title>Chronicle Inclinometer — The Gravity of Ink</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -23,7 +23,7 @@
       <header class="masthead">
         <button class="wordmark" type="button" data-screen="menu" aria-label="Return to the main menu">
           <span class="wordmark-mark" aria-hidden="true">✦</span>
-          <span>The Gravity of Ink</span>
+          <span>Chronicle Inclinometer</span>
         </button>
         <p class="edition">A study in balance <span aria-hidden="true">·</span> <span id="masthead-folio">Folio I</span></p>
       </header>
@@ -41,10 +41,10 @@
               </svg>
             </div>
             <p class="eyebrow">A puzzle adventure in five folios</p>
-            <h1 id="page-title">The Gravity<br>of Ink</h1>
-            <p class="subtitle">An Illuminated Balancing Adventure</p>
+            <h1 id="page-title">Chronicle<br>Inclinometer</h1>
+            <p class="subtitle">The Gravity of Ink</p>
             <p class="landing-description">
-              Across a world written in ink, find your footing, read the measure, and let every careful step tell a story.
+              Balance the Weight. Follow the Path. Master Gravity.
             </p>
             <div class="title-rule" aria-hidden="true"><span>❧</span></div>
             <p class="folio-note">A manuscript of measure &amp; wonder <span>✦</span> Folio I</p>
@@ -64,7 +64,7 @@
             </button>
             <button class="menu-option" type="button" data-screen="instructions">
               <span class="option-icon" aria-hidden="true">⌖</span>
-              <span>Game Instructions</span>
+              <span>How to Play</span>
               <span class="option-arrow" aria-hidden="true">→</span>
             </button>
             <button class="menu-option" type="button" data-screen="settings">
@@ -151,21 +151,36 @@
           </div>
         </section>
 
-        <section class="screen content-screen" id="screen-instructions" data-screen-panel="instructions" aria-labelledby="instructions-title" hidden>
+        <section class="screen content-screen tutorial-screen" id="screen-instructions" data-screen-panel="instructions" aria-labelledby="instructions-title" hidden>
           <div class="screen-heading">
-            <p class="eyebrow">A reader's guide</p>
-            <h1 id="instructions-title">The Art of the Measure</h1>
-            <p class="screen-lede">A few principles for the road ahead.</p>
+            <p class="eyebrow">An illustrated reader's guide</p>
+            <h1 id="instructions-title">How to Play</h1>
+            <p class="screen-lede" id="tutorial-screen-progress">1 of 8 · Welcome to the folio</p>
           </div>
-          <div class="instruction-list">
-            <article class="instruction-item"><span class="instruction-mark" aria-hidden="true">⚖</span><div><h2>Keep your balance</h2><p>Use plumb-bobs to steady your loads as you travel.</p></div></article>
-            <article class="instruction-item"><span class="instruction-mark" aria-hidden="true">⌖</span><div><h2>Read the inclinometer</h2><p>Select a marked path segment to measure its incline against the plumb-bob's vertical reference.</p></div></article>
-            <article class="instruction-item"><span class="instruction-mark" aria-hidden="true">⌁</span><div><h2>Follow the switchbacks</h2><p>Navigate steep, winding paths one careful step at a time.</p></div></article>
-            <article class="instruction-item"><span class="instruction-mark" aria-hidden="true">◈</span><div><h2>Mind the weight</h2><p>Keep your loads upright; a tipping load can bring your journey to a halt.</p></div></article>
-            <article class="instruction-item"><span class="instruction-mark" aria-hidden="true">↻</span><div><h2>Expect a change in gravity</h2><p>After every fifth player action, gravity turns 90° clockwise.</p></div></article>
-            <article class="instruction-item"><span class="instruction-mark" aria-hidden="true">❧</span><div><h2>Watch the marginalia</h2><p>Fading ink and manuscript obstacles mark affected passages. Watch the pathway HUD for warnings.</p></div></article>
+          <div class="tutorial-screen-layout">
+            <div class="tutorial-illustration" id="tutorial-illustration" data-step="mission" aria-label="Animated tutorial illustration">
+              <span class="tutorial-sun" aria-hidden="true">✦</span>
+              <span class="tutorial-mountain" aria-hidden="true"></span>
+              <span class="tutorial-trail" aria-hidden="true"></span>
+              <span class="tutorial-start" aria-hidden="true">START</span>
+              <span class="tutorial-destination" aria-hidden="true">✦</span>
+              <span class="tutorial-bob" aria-hidden="true"><i></i></span>
+              <span class="tutorial-load" aria-hidden="true">▣</span>
+              <span class="tutorial-compass" aria-hidden="true"><b>↑</b><b>←</b><b>↓</b><b>→</b></span>
+            </div>
+            <article class="tutorial-screen-copy">
+              <span class="tutorial-step-seal" id="tutorial-screen-seal" aria-hidden="true">Ⅰ</span>
+              <h2 id="tutorial-screen-title">Understand Your Mission</h2>
+              <p id="tutorial-screen-text">Welcome to Chronicle Inclinometer! Move the loads safely across the winding pathway and reach the destination.</p>
+              <p class="tutorial-screen-tip" id="tutorial-screen-tip">Tip: The marked trail shows where you can travel next.</p>
+            </article>
           </div>
-          <button class="back-button" type="button" data-action="back"><span aria-hidden="true">←</span> Back to main menu</button>
+          <div class="tutorial-screen-controls">
+            <button class="back-button" type="button" data-action="tutorial-screen-prev" id="tutorial-screen-prev"><span aria-hidden="true">←</span> Previous</button>
+            <div class="tutorial-dots" id="tutorial-screen-dots" aria-label="Tutorial progress"></div>
+            <button class="tutorial-next-button" type="button" data-action="tutorial-screen-next" id="tutorial-screen-next">Next <span aria-hidden="true">→</span></button>
+          </div>
+          <button class="back-button tutorial-close" type="button" data-action="back"><span aria-hidden="true">×</span> Close Guide</button>
         </section>
 
         <section class="screen content-screen" id="screen-settings" data-screen-panel="settings" aria-labelledby="settings-title" hidden>
@@ -231,8 +246,8 @@
           <div class="about-panel">
             <div class="about-emblem" aria-hidden="true">✧</div>
             <p class="eyebrow">Game title · Version 1.0.0</p>
-            <h1 id="about-title">THE GRAVITY OF INK</h1>
-            <p class="about-subtitle">AN ILLUMINATED BALANCING ADVENTURE</p>
+            <h1 id="about-title">CHRONICLE INCLINOMETER</h1>
+            <p class="about-subtitle">THE GRAVITY OF INK</p>
             <div class="title-rule" aria-hidden="true"><span>❧</span></div>
             <p class="about-copy">A quiet journey through a world of winding paths, measured balance, and ever-changing gravity. Turn each page with care and discover what the manuscript has written for you.</p>
             <dl class="about-details">
@@ -268,7 +283,7 @@
         <section class="screen gameplay-screen" id="screen-gameplay" data-screen-panel="gameplay" aria-labelledby="gameplay-title" hidden>
           <div class="gameplay-heading">
             <div class="gameplay-title-block">
-              <p class="game-title-brand">The Gravity of Ink</p>
+              <p class="game-title-brand">Chronicle Inclinometer</p>
               <div class="gameplay-level-line">
                 <span aria-hidden="true">✦</span>
                 <p id="gameplay-folio">LEVEL I</p>
@@ -291,6 +306,7 @@
               <p id="tutorial-text"></p>
             </div>
             <div class="tutorial-actions">
+              <button type="button" data-action="tutorial-prev" id="tutorial-prev">Previous</button>
               <button type="button" id="tutorial-next" data-action="tutorial-next">Next</button>
               <button type="button" data-action="tutorial-skip">Skip tutorial</button>
             </div>

@@ -1,13 +1,14 @@
 :root {
   color-scheme: light;
-  --paper: #eee3c8;
-  --paper-light: #f7f0df;
-  --paper-deep: #e5d5b3;
-  --ink: #38291f;
-  --ink-soft: #725b49;
-  --burgundy: #702f39;
-  --gold: #a88448;
-  --gold-light: #c1a56f;
+  --paper: #F2E5C8;
+  --paper-light: #FFF7E8;
+  --paper-deep: #DCCBA7;
+  --ink: #38251D;
+  --ink-soft: #8A7258;
+  --burgundy: #793C45;
+  --forest: #52664C;
+  --gold: #C49A45;
+  --gold-light: #D7BC7B;
   --rule: rgb(128 94 52 / 36%);
   font-family: "Crimson Pro", Georgia, serif;
   font-synthesis: none;
@@ -135,18 +136,21 @@ button:not(:disabled):active {
   width: 100%;
   min-height: 550px;
   margin: auto;
-  padding: clamp(42px, 8vh, 78px) clamp(28px, 8vw, 92px);
+  padding: clamp(42px, 7vh, 78px) clamp(28px, 4vw, 48px);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(270px, 350px);
+  grid-template-columns: minmax(0, 1fr) minmax(270px, 320px);
   align-items: center;
-  gap: clamp(34px, 7vw, 86px);
+  gap: clamp(24px, 3vw, 38px);
   overflow: hidden;
   border: 1px solid var(--gold);
   outline: 1px solid rgb(168 132 72 / 26%);
   outline-offset: 5px;
   background:
-    radial-gradient(ellipse at 25% 44%, rgb(255 251 238 / 76%), transparent 50%),
-    rgb(247 240 223 / 52%);
+    linear-gradient(32deg, transparent 46%, rgb(196 154 69 / 9%) 47% 48%, transparent 49%) 0 0 / 90px 90px,
+    linear-gradient(148deg, transparent 46%, rgb(82 102 76 / 8%) 47% 48%, transparent 49%) 0 0 / 110px 110px,
+    radial-gradient(circle at 78% 18%, rgb(196 154 69 / 16%) 0 4px, transparent 5px),
+    radial-gradient(ellipse at 25% 44%, rgb(255 247 232 / 88%), transparent 50%),
+    rgb(242 229 200 / 82%);
   box-shadow: 0 12px 32px rgb(65 45 26 / 7%);
 }
 
@@ -179,6 +183,13 @@ button:not(:disabled):active {
   z-index: 1;
   max-width: 470px;
   text-align: center;
+}
+
+.landing-copy h1 {
+  max-width: 100%;
+  font-size: clamp(36px, 3.8vw, 44px);
+  line-height: 0.92;
+  overflow-wrap: normal;
 }
 
 .title-emblem {
@@ -984,6 +995,269 @@ h1 {
   to { outline-color: var(--gold); }
 }
 
+#game-ui.tutorial-active .gameplay-screen > :not(.tutorial-panel):not(.game-frame):not(.gameplay-heading):not(.gameplay-intro):not(.level-objectives):not(.tutorial-highlight) {
+  transition: opacity 180ms ease;
+  opacity: 0.58;
+}
+
+#game-ui.tutorial-active .game-frame {
+  opacity: 0.82;
+}
+
+.tutorial-screen {
+  max-width: 960px;
+  min-height: 620px;
+  position: relative;
+}
+
+.tutorial-screen-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 1.15fr) minmax(240px, 0.85fr);
+  align-items: stretch;
+  gap: 24px;
+}
+
+.tutorial-illustration {
+  min-height: 330px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgb(196 154 69 / 70%);
+  background:
+    radial-gradient(circle at 74% 20%, rgb(196 154 69 / 28%) 0 18px, transparent 19px),
+    linear-gradient(155deg, transparent 0 58%, rgb(82 102 76 / 12%) 59% 61%, transparent 62%),
+    repeating-linear-gradient(8deg, transparent 0 15px, rgb(56 37 29 / 4%) 16px 17px),
+    var(--paper-light);
+  box-shadow: inset 0 0 42px rgb(138 114 88 / 18%);
+}
+
+.tutorial-mountain {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 44px;
+  height: 190px;
+  clip-path: polygon(0 100%, 18% 60%, 31% 72%, 49% 22%, 64% 58%, 78% 34%, 100% 100%);
+  background: linear-gradient(145deg, rgb(82 102 76 / 78%), rgb(138 114 88 / 55%) 55%, rgb(242 229 200 / 90%));
+  opacity: 0.72;
+}
+
+.tutorial-trail {
+  position: absolute;
+  left: 15%;
+  bottom: 58px;
+  width: 70%;
+  height: 145px;
+  border-right: 9px double rgb(196 154 69 / 72%);
+  border-bottom: 9px double rgb(196 154 69 / 72%);
+  border-radius: 0 0 48% 0;
+  transform: rotate(-8deg);
+}
+
+.tutorial-start,
+.tutorial-destination {
+  position: absolute;
+  z-index: 2;
+  color: var(--burgundy);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+
+.tutorial-start { left: 10%; bottom: 29px; }
+.tutorial-destination { right: 12%; bottom: 75px; font-size: 24px; }
+
+.tutorial-sun {
+  position: absolute;
+  top: 22px;
+  right: 28px;
+  color: var(--gold);
+  font-size: 26px;
+  animation: emblem-drift 4s ease-in-out infinite;
+}
+
+.tutorial-bob,
+.tutorial-load,
+.tutorial-compass {
+  display: none;
+  position: absolute;
+  z-index: 3;
+}
+
+.tutorial-bob {
+  left: 50%;
+  top: 74px;
+  width: 32px;
+  height: 90px;
+  border-top: 1px solid var(--ink);
+  transform-origin: 50% 0;
+  animation: tutorial-bob-sway 2.4s ease-in-out infinite;
+}
+
+.tutorial-bob i {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--gold);
+  border-radius: 50% 50% 48% 48%;
+  background: var(--burgundy);
+  transform: translateX(-50%);
+}
+
+.tutorial-load {
+  left: 30%;
+  bottom: 84px;
+  color: var(--burgundy);
+  font-size: 38px;
+  animation: tutorial-load-travel 3s ease-in-out infinite;
+}
+
+.tutorial-compass {
+  right: 20px;
+  bottom: 20px;
+  width: 82px;
+  height: 82px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  background: rgb(255 247 232 / 82%);
+}
+
+.tutorial-compass b {
+  position: absolute;
+  color: var(--burgundy);
+  font-size: 20px;
+}
+
+.tutorial-compass b:nth-child(1) { top: 5px; left: 31px; }
+.tutorial-compass b:nth-child(2) { top: 31px; left: 5px; }
+.tutorial-compass b:nth-child(3) { bottom: 5px; left: 31px; }
+.tutorial-compass b:nth-child(4) { top: 31px; right: 5px; }
+
+.tutorial-illustration[data-step="bob"] .tutorial-bob,
+.tutorial-illustration[data-step="loads"] .tutorial-load,
+.tutorial-illustration[data-step="gravity"] .tutorial-compass,
+.tutorial-illustration[data-step="balance"] .tutorial-bob,
+.tutorial-illustration[data-step="obstacles"] .tutorial-load {
+  display: block;
+}
+
+.tutorial-illustration[data-step="balance"] .tutorial-load { display: block; left: 64%; bottom: 67px; }
+.tutorial-illustration[data-step="obstacles"]::before {
+  content: "INK";
+  position: absolute;
+  left: 52%;
+  bottom: 130px;
+  z-index: 4;
+  padding: 8px;
+  border: 1px solid var(--burgundy);
+  color: var(--burgundy);
+  background: rgb(242 229 200 / 82%);
+  transform: rotate(-12deg);
+  animation: tutorial-fade 2.4s ease-in-out infinite;
+}
+
+@keyframes tutorial-bob-sway {
+  0%,100% { transform: rotate(-7deg); }
+  50% { transform: rotate(7deg); }
+}
+
+@keyframes tutorial-load-travel {
+  0%,100% { transform: translate(0, 0); }
+  50% { transform: translate(120px, -30px); }
+}
+
+@keyframes tutorial-fade {
+  0%,100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+.tutorial-screen-copy {
+  min-height: 330px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border: 1px solid rgb(196 154 69 / 48%);
+  background: rgb(255 247 232 / 72%);
+  text-align: center;
+}
+
+.tutorial-step-seal {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 18px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  color: var(--burgundy);
+  background: rgb(196 154 69 / 10%);
+  font-family: "IM Fell English", Georgia, serif;
+  font-size: 24px;
+}
+
+.tutorial-screen-copy h2 {
+  margin: 0 0 12px;
+  font-family: "IM Fell English", Georgia, serif;
+  font-size: 30px;
+  font-weight: 400;
+}
+
+.tutorial-screen-copy > p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.tutorial-screen-copy .tutorial-screen-tip {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+  color: var(--forest);
+  font-size: 14px;
+  font-style: italic;
+}
+
+.tutorial-screen-controls {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.tutorial-screen-controls .back-button { margin: 0; }
+.tutorial-next-button {
+  justify-self: end;
+  min-height: 42px;
+  padding: 8px 16px;
+  border: 1px solid var(--burgundy);
+  color: var(--paper-light);
+  background: var(--burgundy);
+  cursor: pointer;
+}
+
+.tutorial-dots {
+  display: flex;
+  gap: 7px;
+}
+
+.tutorial-dots span {
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+}
+
+.tutorial-dots span.active {
+  background: var(--burgundy);
+  border-color: var(--burgundy);
+  transform: scale(1.25);
+}
+
+.tutorial-close { margin-top: 12px; }
+
 .back-button {
   min-height: 40px;
   margin: 25px auto 0;
@@ -1253,6 +1527,7 @@ h1 {
     "intro intro"
     "tutorial tutorial"
     "objectives objectives"
+    "canvas canvas"
     "plumb plumb"
     "route gravity"
     "route environment"
@@ -2599,28 +2874,39 @@ button:focus-visible {
 }
 
 @media (max-width: 760px) {
+  .tutorial-screen-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tutorial-illustration {
+    min-height: 250px;
+  }
+
+  .tutorial-screen-copy {
+    min-height: 220px;
+  }
+
   .gameplay-screen {
     grid-template-areas:
       "heading"
       "intro"
       "tutorial"
       "objectives"
+      "canvas"
       "plumb"
       "route"
       "gravity"
       "environment"
       "balance"
-      "loads"
-      "canvas";
+      "loads";
     grid-template-columns: minmax(0, 1fr);
     column-gap: 0;
   }
 
   .landing-screen {
-    grid-template-columns: minmax(0, 1fr) minmax(245px, 310px);
-    gap: 25px;
-    padding-right: 38px;
-    padding-left: 38px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    padding: 34px 24px;
   }
 
   .level-grid {
