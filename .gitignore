@@ -1,0 +1,14 @@
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Local dependencies and build output
+node_modules/
+dist/
+build/
+
+# Temporary files
+*.tmp
+*.log
+*.bak

@@ -229,6 +229,7 @@ h1 {
   color: var(--burgundy);
   font-size: 19px;
   font-style: italic;
+  text-transform: uppercase;
 }
 
 .landing-description {
@@ -1218,6 +1219,20 @@ h1 {
 .about-details dd {
   margin: 0;
   color: var(--burgundy);
+}
+
+.about-details div:last-child {
+  border-bottom: 0;
+}
+
+.about-details dt,
+.about-details dd {
+  line-height: 1.35;
+}
+
+.landing-screen h1 {
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
 }
 
 .about-flourish {
