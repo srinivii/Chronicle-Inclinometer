@@ -62,3 +62,4 @@ Open `index.html` in a modern browser. No backend, build step, or package instal
 - Level completion is saved in local storage under `gravity-of-ink-progress`. Level 1 completion unlocks Level 2, Level 2 unlocks Level 3, Level 3 unlocks Level 4, and Level 4 completion unlocks Level 5. Level 5 completion stores campaign-completed state. Replaying a level resets only its current run and preserves saved unlocks.
 - Sound, music, and animation preferences are stored in local storage.
 - Phase 18 uses synthesized Web Audio tones, so the game has no external audio-file dependencies. The Settings screen provides master, music, effects, and ambient levels, mute and ambient toggles, a restore-default action, and persistent localStorage preferences.
+- Phase 19 QA findings and browser validation are recorded in [TESTING_REPORT.md](TESTING_REPORT.md).

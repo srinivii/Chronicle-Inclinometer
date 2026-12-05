@@ -3799,6 +3799,7 @@ class GameAudioManager {
     this.ambientGain = null;
     this.musicNodes = [];
     this.ambientNodes = [];
+    this.effectTimers = new Set();
     this.currentScene = null;
   }
 
@@ -3823,7 +3824,9 @@ class GameAudioManager {
       }
     }
     if (this.context.state === "suspended") {
-      this.context.resume().catch(() => {});
+      this.context.resume().catch((error) => {
+        console.info("Background audio could not resume.", error);
+      });
     }
     return true;
   }
@@ -3876,7 +3879,11 @@ class GameAudioManager {
     const [frequency, duration, gain, type] = effects[effect] || effects.click;
     this.createTone(frequency, duration, gain, type);
     if (effect === "gravity") {
-      window.setTimeout(() => this.createTone(frequency * 1.26, 0.18, gain * 0.7, "sine"), 170);
+      const timer = window.setTimeout(() => {
+        this.effectTimers.delete(timer);
+        this.createTone(frequency * 1.26, 0.18, gain * 0.7, "sine");
+      }, 170);
+      this.effectTimers.add(timer);
     }
   }
 
@@ -3884,7 +3891,11 @@ class GameAudioManager {
     for (const node of nodes) {
       try {
         node.stop();
-      } catch (error) {}
+      } catch (error) {
+        if (error.name !== "InvalidStateError") {
+          console.info("An audio node could not be stopped.", error);
+        }
+      }
     }
   }
 
@@ -3894,6 +3905,7 @@ class GameAudioManager {
       this.applyVolumes();
       return;
     }
+    this.stopEffects();
     this.stopNodes(this.musicNodes);
     this.musicNodes = [];
     this.currentScene = scene;
@@ -3949,7 +3961,15 @@ class GameAudioManager {
   stopMusic() {
     this.stopNodes(this.musicNodes);
     this.musicNodes = [];
+    this.stopEffects();
     this.currentScene = null;
+  }
+
+  stopEffects() {
+    for (const timer of this.effectTimers) {
+      window.clearTimeout(timer);
+    }
+    this.effectTimers.clear();
   }
 }
 
@@ -4052,7 +4072,12 @@ class Game {
         }
       }
     } catch (error) {
-      console.error("Could not load saved game settings.", error);
+      console.warn("Saved game settings were invalid and have been reset to defaults.");
+      try {
+        window.localStorage.removeItem("gravity-of-ink-settings");
+      } catch (removeError) {
+        console.info("Invalid game settings could not be removed.", removeError);
+      }
     }
 
     return defaults;
@@ -4087,10 +4112,18 @@ class Game {
         level4Completed,
         level5Completed,
         campaignCompleted,
-        unlockedLevels: level5Completed ? 5 : level4Completed ? 5 : level3Completed ? 4 : level2Completed ? 3 : level1Completed ? 2 : 1,
+        unlockedLevels: Math.min(
+          level5Completed ? 5 : level4Completed ? 5 : level3Completed ? 4 : level2Completed ? 3 : level1Completed ? 2 : 1,
+          GAME_CONFIG.levelCount
+        ),
       };
     } catch (error) {
-      console.error("Could not load saved level progress.", error);
+      console.warn("Saved level progress was invalid and has been reset safely.");
+      try {
+        window.localStorage.removeItem("gravity-of-ink-progress");
+      } catch (removeError) {
+        console.info("Invalid level progress could not be removed.", removeError);
+      }
       return {
         level1Completed: false,
         level2Completed: false,
